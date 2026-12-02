@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملتقى قسم تقنية المعلومات - مسابقة الأسئلة العشوائية</title>
+    <style>
+        :root {
+            --bg: #070d19;
+            --card-bg: #0f1b2e;
+            --surface: #091221;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --cyan: #22d3ee;
+            --violet: #818cf8;
+            --secondary: #10b981;
+            --accent: #38bdf8;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: rgba(56, 189, 248, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at top right, rgba(2, 132, 199, 0.16), transparent 45%),
+                radial-gradient(circle at bottom left, rgba(129, 140, 248, 0.14), transparent 45%),
+                var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 780px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .forum-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+
+        .tech-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 12px var(--cyan);
+        }
+
+        .number-display {
+            width: 138px;
+            height: 138px;
+            margin: 0 auto 24px;
+            background: linear-gradient(135deg, #0284c7, #6366f1);
+            border-radius: 50%;
+            border: 2px solid rgba(34, 211, 238, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.1rem;
+            font-weight: 900;
+            color: #ffffff;
+            box-shadow: 0 12px 35px rgba(2, 132, 199, 0.38);
+            transition: transform 0.25s ease;
+        }
+
+        .number-display.pop {
+            transform: scale(1.12);
+        }
+
+        .question-box {
+            background: var(--surface);
+            border-radius: 18px;
+            padding: 26px 22px;
+            min-height: 126px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            border: 1px solid rgba(56, 189, 248, 0.15);
+            font-size: 1.42rem;
+            font-weight: 700;
+            line-height: 1.65;
+            color: #f8fafc;
+        }
+
+        .answer-box {
+            display: none;
+            background: rgba(34, 211, 238, 0.1);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            color: #a5f3fc;
+            border-radius: 14px;
+            padding: 15px 18px;
+            margin-bottom: 20px;
+            font-size: 1.12rem;
+            font-weight: 700;
+        }
+
+        .answer-box.visible {
+            display: block;
+        }
+
+        .timer-section {
+            margin-bottom: 24px;
+            background: rgba(7, 13, 25, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            padding: 15px 18px;
+            border-radius: 16px;
+        }
+
+        .timer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .timer-value {
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--cyan);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-value.warning { color: var(--warning); }
+        .timer-value.danger { color: var(--danger); }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #1e293b;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #0284c7, #22d3ee);
+            transition: width 0.5s linear, background-color 0.3s;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        button:active { transform: scale(0.97); }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #4f46e5);
+            color: #ffffff;
+        }
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .btn-timer {
+            background: #0ea5e9;
+            color: #041322;
+        }
+        .btn-timer:hover:not(:disabled) {
+            background: #38bdf8;
+        }
+
+        .btn-answer {
+            background: rgba(129, 140, 248, 0.18);
+            color: #c7d2fe;
+            border: 1px solid rgba(129, 140, 248, 0.4);
+        }
+        .btn-answer:hover:not(:disabled) {
+            background: rgba(129, 140, 248, 0.28);
+        }
+
+        .btn-reset {
+            background: #1e293b;
+            color: var(--text);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .btn-reset:hover:not(:disabled) {
+            background: #334155;
+        }
+
+        .btn-settings {
+            background: rgba(15, 27, 46, 0.8);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .btn-settings:hover {
+            color: var(--text);
+            border-color: var(--cyan);
+        }
+
+        .settings-panel {
+            display: none;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(148, 163, 184, 0.14);
+            text-align: right;
+        }
+
+        .settings-panel.open { display: block; }
+
+        .help-note {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 155px;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 10px 0 14px;
+            font-size: 0.96rem;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .timer-setting {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        input[type="number"] {
+            background: var(--surface);
+            color: #ffffff;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 8px;
+            border-radius: 8px;
+            width: 90px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .history {
+            margin-top: 24px;
+            text-align: right;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        .history-numbers {
+            display: flex;
+            gap: 7px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 10px 0 16px;
+            max-height: 105px;
+            overflow-y: auto;
+        }
+
+        .history-num-item {
+            background: #17253b;
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            min-width: 36px;
+            height: 30px;
+            padding: 0 8px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-decoration: line-through;
+        }
+
+        .history-questions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-q-card {
+            background: rgba(9, 18, 33, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.14);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .history-q-card strong { color: var(--cyan); }
+        .history-q-ans { color: #a5f3fc; margin-top: 4px; font-size: 0.86rem; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="forum-title">
+                <span class="tech-dot"></span>
+                <span>ملتقى قسم تقنية المعلومات</span>
+            </div>
+            <button class="btn-settings" id="settingsBtn">⚙️ تعديل الأسئلة والوقت</button>
+        </header>
+
+        <div class="number-display" id="numberBox">?</div>
+
+        <div class="question-box" id="questionBox">
+            اضغط على زر "اختيار رقم عشوائي" لسحب رقم وسؤال غير مكرر
+        </div>
+
+        <div class="answer-box" id="answerBox"></div>
+
+        <div class="timer-section">
+            <div class="timer-header">
+                <span>⏱️ مؤقت الإجابة</span>
+                <span class="timer-value" id="timerDisplay">30</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-primary" id="pickBtn">🎲 اختيار رقم عشوائي</button>
+            <button class="btn-timer" id="startTimerBtn" disabled>▶️ بدء العد</button>
+            <button class="btn-answer" id="toggleAnswerBtn" disabled>💡 إظهار الإجابة</button>
+            <button class="btn-reset" id="resetBtn">🔄 إعادة البدء</button>
+        </div>
+
+        <div class="history">
+            <div style="text-align: center;">الأرقام التي تم اختيارها سابقاً (لن تتكرر):</div>
+            <div class="history-numbers" id="historyNumbers"></div>
+
+            <div>سجل الأسئلة والإجابات التي ظهرت (لن تتكرر):</div>
+            <div class="history-questions" id="historyQuestions"></div>
+        </div>
+
+        <div class="settings-panel" id="settingsPanel">
+            <div class="timer-setting">
+                <label for="durationInput">مدة العداد (بالثواني):</label>
+                <input type="number" id="durationInput" value="30" min="5" max="600">
+            </div>
+            <label for="questionsInput">اكتب كل سؤال في سطر جديد متبوعاً بعلامة <strong>|</strong> ثم الإجابة:</label>
+            <div class="help-note">مثال: ما هي عاصمة اليابان؟ | طوكيو</div>
+            <textarea id="questionsInput"></textarea>
+            <button class="btn-primary" id="saveSettingsBtn">💾 حفظ وتطبيق</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const MIN_NUMBER = 1;
+            const MAX_NUMBER = 280;
+
+            const defaultQA = [
+                { q: "ما هو أسرع حيوان بري في العالم؟", a: "الفهد (الشيتا)" },
+                { q: "كم عدد كواكب المجموعة الشمسية؟", a: "8 كواكب" },
+                { q: "ما هي عاصمة دولة اليابان؟", a: "طوكيو" },
+                { q: "ما هو العنصر الكيميائي الذي رمزه O؟", a: "الأكسجين" },
+                { q: "في أي قارة تقع دولة البرازيل؟", a: "أمريكا الجنوبية" },
+                { q: "كم عدد ألوان قوس قزح؟", a: "7 ألوان" },
+                { q: "ما هو أكبر محيط في العالم؟", a: "المحيط الهادئ" },
+                { q: "من هو مخترع المصباح الكهربائي؟", a: "توماس إديسون" },
+                { q: "كم عدد أيام السنة الكبيسة؟", a: "366 يوماً" },
+                { q: "ما هي اللغة الرسمية في الأرجنتين؟", a: "الإسبانية" }
+            ];
+
+            let allQA = [];
+            let availableNumbers = [];
+            let availableQA = [];
+            let usedHistory = [];
+            let currentQA = null;
+            let answerShown = false;
+
+            let timerInterval = null;
+            let shuffleTimer = null;
+            let defaultTime = 30;
+            let timeLeft = 30;
+
+            const el = {
+                numberBox: document.getElementById("numberBox"),
+                questionBox: document.getElementById("questionBox"),
+                answerBox: document.getElementById("answerBox"),
+                timerDisplay: document.getElementById("timerDisplay"),
+                progressFill: document.getElementById("progressFill"),
+                pickBtn: document.getElementById("pickBtn"),
+                startTimerBtn: document.getElementById("startTimerBtn"),
+                toggleAnswerBtn: document.getElementById("toggleAnswerBtn"),
+                resetBtn: document.getElementById("resetBtn"),
+                settingsBtn: document.getElementById("settingsBtn"),
+                settingsPanel: document.getElementById("settingsPanel"),
+                durationInput: document.getElementById("durationInput"),
+                questionsInput: document.getElementById("questionsInput"),
+                saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+                historyNumbers: document.getElementById("historyNumbers"),
+                historyQuestions: document.getElementById("historyQuestions")
+            };
+
+            function safeStorageGet(key) {
+                try {
+                    return window.localStorage.getItem(key);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function safeStorageSet(key, value) {
+                try {
+                    window.localStorage.setItem(key, value);
+                } catch (e) {}
+            }
+
+            function parseLinesToQA(lines) {
+                return lines.map(function (line) {
+                    const parts = line.split("|");
+                    const q = parts[0].trim();
+                    const a = parts.length > 1 ? parts.slice(1).join("|").trim() : "لم تُسجّل إجابة لهذا السؤال";
+                    return { q: q, a: a || "لم تُسجّل إجابة لهذا السؤال" };
+                });
+            }
+
+            function formatQAToLines(list) {
+                return list.map(function (item) {
+                    return item.q + " | " + item.a;
+                }).join("\n");
+            }
+
+            function stopTimers() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                if (shuffleTimer) {
+                    clearInterval(shuffleTimer);
+                    shuffleTimer = null;
+                }
+            }
+
+            function hideAnswer() {
+                answerShown = false;
+                el.answerBox.classList.remove("visible");
+                el.toggleAnswerBtn.textContent = "💡 إظهار الإجابة";
+            }
+
+            function toggleAnswer() {
+                if (!currentQA) return;
+                answerShown = !answerShown;
+                if (answerShown) {
+                    el.answerBox.classList.add("visible");
+                    el.toggleAnswerBtn.textContent = "🙈 إخفاء الإجابة";
+                } else {
+                    hideAnswer();
+                }
+            }
+
+            function updateTimerUI() {
+                el.timerDisplay.textContent = String(timeLeft);
+                const percentage = Math.max(0, (timeLeft / defaultTime) * 100);
+                el.progressFill.style.width = percentage + "%";
+
+                el.timerDisplay.classList.remove("warning", "danger");
+                if (timeLeft <= 5) {
+                    el.timerDisplay.classList.add("danger");
+                    el.progressFill.style.background = "#ef4444";
+                } else if (timeLeft <= defaultTime / 2) {
+                    el.timerDisplay.classList.add("warning");
+                    el.progressFill.style.background = "#f59e0b";
+                } else {
+                    el.progressFill.style.background = "linear-gradient(90deg, #0284c7, #22d3ee)";
+                }
+            }
+
+            function resetTimerDisplay() {
+                timeLeft = defaultTime;
+                updateTimerUI();
+            }
+
+            function playBeep() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const osc = ctx.createOscillator();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(600, ctx.currentTime);
+                    osc.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                } catch (e) {}
+            }
+
+            function startTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                el.startTimerBtn.disabled = true;
+
+                timerInterval = setInterval(function () {
+                    timeLeft--;
+                    updateTimerUI();
+
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        playBeep();
+                    }
+                }, 1000);
+            }
+
+            function updateUI() {
+                el.historyNumbers.innerHTML = usedHistory.map(function (item) {
+                    return '<div class="history-num-item">' + item.number + "</div>";
+                }).join("");
+
+                el.historyQuestions.innerHTML = usedHistory.slice().reverse().map(function (item) {
+                    return (
+                        '<div class="history-q-card">' +
+                        "<strong>رقم (" + item.number + "):</strong> " + item.q +
+                        '<div class="history-q-ans">الإجابة: ' + item.a + "</div>" +
+                        "</div>"
+                    );
+                }).join("");
+            }
+
+            function finalizePick() {
+                const numIdx = Math.floor(Math.random() * availableNumbers.length);
+                const selectedNumber = availableNumbers.splice(numIdx, 1)[0];
+
+                const qIdx = Math.floor(Math.random() * availableQA.length);
+                const selectedQA = availableQA.splice(qIdx, 1)[0];
+
+                currentQA = selectedQA;
+                usedHistory.push({
+                    number: selectedNumber,
+                    q: selectedQA.q,
+                    a: selectedQA.a
+                });
+
+                el.numberBox.textContent = String(selectedNumber);
+                el.numberBox.classList.remove("pop");
+                void el.numberBox.offsetWidth;
+                el.numberBox.classList.add("pop");
+
+                el.questionBox.textContent = selectedQA.q;
+                el.answerBox.textContent = "الإجابة: " + selectedQA.a;
+
+                el.startTimerBtn.disabled = false;
+                el.toggleAnswerBtn.disabled = false;
+
+                updateUI();
+
+                if (availableNumbers.length === 0 || availableQA.length === 0) {
+                    el.pickBtn.disabled = true;
+                    el.pickBtn.textContent = "✅ انتهت العناصر المتاحة";
+                } else {
+                    el.pickBtn.disabled = false;
+                }
+            }
+
+            function pickRandom() {
+                if (availableNumbers.length === 0 || availableQA.length === 0) return;
+
+                stopTimers();
+                resetTimerDisplay();
+                hideAnswer();
+
+                el.pickBtn.disabled = true;
+                el.startTimerBtn.disabled = true;
+                el.toggleAnswerBtn.disabled = true;
+
+                let shuffles = 0;
+                shuffleTimer = setInterval(function () {
+                    const tempRand = Math.floor(Math.random() * MAX_NUMBER) + MIN_NUMBER;
+                    el.numberBox.textContent = String(tempRand);
+                    shuffles++;
+
+                    if (shuffles > 10) {
+                        clearInterval(shuffleTimer);
+                        shuffleTimer = null;
+                        finalizePick();
+                    }
+                }, 45);
+            }
+
+            function resetGame() {
+                stopTimers();
+                hideAnswer();
+                currentQA = null;
+
+                availableNumbers = [];
+                for (let i = MIN_NUMBER; i <= MAX_NUMBER; i++) {
+                    availableNumbers.push(i);
+                }
+
+                availableQA = allQA.slice();
+                usedHistory = [];
+                resetTimerDisplay();
+
+                el.numberBox.textContent = "?";
+                el.questionBox.textContent =
+                    'اضغط على زر "اختيار رقم عشوائي" لسحب رقم وسؤال غير مكرر';
+
+                el.pickBtn.disabled = allQA.length === 0;
+                el.pickBtn.textContent = "🎲 اختيار رقم عشوائي";
+                el.startTimerBtn.disabled = true;
+                el.toggleAnswerBtn.disabled = true;
+
+                updateUI();
+            }
+
+            function toggleSettings() {
+                el.settingsPanel.classList.toggle("open");
+            }
+
+            function saveSettings() {
+                const lines = el.questionsInput.value
+                    .split("\n")
+                    .map(function (line) { return line.trim(); })
+                    .filter(function (line) { return line !== ""; });
+
+                const newTime = parseInt(el.durationInput.value, 10) || 30;
+
+                if (lines.length === 0) {
+                    alert("يرجى إدخال سؤال واحد على الأقل!");
+                    return;
+                }
+
+                const parsedQA = parseLinesToQA(lines);
+                safeStorageSet("quiz_it_forum_qa", JSON.stringify(parsedQA));
+                safeStorageSet("quiz_it_forum_time", String(newTime));
+
+                allQA = parsedQA;
+                defaultTime = newTime;
+
+                el.settingsPanel.classList.remove("open");
+                resetGame();
+            }
+
+            el.pickBtn.addEventListener("click", pickRandom);
+            el.startTimerBtn.addEventListener("click", startTimer);
+            el.toggleAnswerBtn.addEventListener("click", toggleAnswer);
+            el.resetBtn.addEventListener("click", resetGame);
+            el.settingsBtn.addEventListener("click", toggleSettings);
+            el.saveSettingsBtn.addEventListener("click", saveSettings);
+
+            const savedQA = safeStorageGet("quiz_it_forum_qa");
+            const savedTime = safeStorageGet("quiz_it_forum_time");
+
+            if (savedQA) {
+                try {
+                    const parsed = JSON.parse(savedQA);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        allQA = parsed;
+                    }
+                } catch (e) {}
+            }
+            if (allQA.length === 0) {
+                allQA = defaultQA.slice();
+            }
+
+            if (savedTime) {
+                const parsedTime = parseInt(savedTime, 10);
+                if (!isNaN(parsedTime) && parsedTime >= 5) {
+                    defaultTime = parsedTime;
+                }
+            }
+
+            el.questionsInput.value = formatQAToLines(allQA);
+            el.durationInput.value = String(defaultTime);
+
+            resetGame();
+        })();
+    </script>
+</body>
+</html>
